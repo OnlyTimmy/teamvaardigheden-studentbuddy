@@ -118,7 +118,64 @@ await delay(1250);
 fileResult.timerAfterClick = await evaluate('document.querySelector("#pomodoro-time").textContent');
 
 await navigate(httpUrl);
+await evaluate('localStorage.removeItem("studentbuddy-theme")');
+await navigate(httpUrl);
+assert.equal(await evaluate('document.documentElement.dataset.theme'), 'light');
+assert.equal(await evaluate('document.querySelector(".theme-toggle").hidden'), false);
+assert.equal(await evaluate('document.querySelector(".theme-toggle").getAttribute("aria-label")'), 'Schakel naar donkere modus');
+
+await evaluate('document.querySelector(".theme-toggle").click()');
+assert.equal(await evaluate('document.documentElement.dataset.theme'), 'dark');
+assert.equal(await evaluate('localStorage.getItem("studentbuddy-theme")'), 'dark');
+assert.equal(await evaluate('document.querySelector(".theme-toggle").getAttribute("aria-label")'), 'Schakel naar lichte modus');
+assert.deepEqual(
+    await evaluate(`
+        [...document.querySelectorAll('.content-panel, .study-tip, .relaxation-card, .pomodoro-card, .exercise-player, input')]
+            .map((element) => getComputedStyle(element).backgroundColor)
+            .filter((color, index, colors) => colors.indexOf(color) === index)
+    `),
+    ['rgb(23, 37, 45)', 'rgb(28, 45, 54)', 'rgb(26, 42, 50)'],
+);
+
+await navigate(httpUrl);
+assert.equal(await evaluate('document.documentElement.dataset.theme'), 'dark');
+assert.equal(await evaluate('document.querySelector(".theme-toggle").getAttribute("aria-pressed")'), 'true');
+await evaluate('document.querySelector(".theme-toggle").click()');
+assert.equal(await evaluate('document.documentElement.dataset.theme'), 'light');
+assert.equal(await evaluate('localStorage.getItem("studentbuddy-theme")'), 'light');
+
+await evaluate('localStorage.setItem("studentbuddy-theme", "onbekend")');
+await navigate(httpUrl);
+assert.equal(await evaluate('document.documentElement.dataset.theme'), 'light');
+await evaluate('document.querySelector(".theme-toggle").click()');
+assert.equal(await evaluate('document.documentElement.dataset.theme'), 'dark');
+
+for (const viewport of [
+    { width: 768, height: 900 },
+    { width: 1440, height: 1000 },
+]) {
+    await send('Emulation.setDeviceMetricsOverride', {
+        ...viewport,
+        deviceScaleFactor: 1,
+        mobile: false,
+    });
+    await delay(100);
+    assert.equal(await evaluate('window.innerWidth'), viewport.width);
+    assert.notEqual(await evaluate('getComputedStyle(document.querySelector(".theme-toggle")).display'), 'none');
+    assert.equal(await evaluate('getComputedStyle(document.querySelector(".menu-toggle")).display'), 'none');
+    assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true);
+}
+
+await send('Emulation.setDeviceMetricsOverride', {
+    width: 375,
+    height: 812,
+    deviceScaleFactor: 1,
+    mobile: true,
+});
+await delay(100);
 assert.equal(await evaluate('window.innerWidth'), 375);
+assert.notEqual(await evaluate('getComputedStyle(document.querySelector(".theme-toggle")).display'), 'none');
+assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true);
 assert.equal(await evaluate('document.querySelector(".menu-toggle").hidden'), false);
 assert.equal(await evaluate('getComputedStyle(document.querySelector("#main-navigation")).display'), 'none');
 assert.deepEqual(
@@ -190,6 +247,10 @@ assert.equal(await evaluate('document.querySelector("#exercise-player").hidden')
 assert.notEqual(await evaluate('document.querySelector("#exercise-timer").textContent'), '');
 await evaluate('document.querySelector("#stop-exercise").click()');
 
+await evaluate('document.querySelector(".theme-toggle").click()');
+assert.equal(await evaluate('document.documentElement.dataset.theme'), 'light');
+assert.equal(await evaluate('localStorage.getItem("studentbuddy-theme")'), 'light');
+
 const virtualTimeFinished = waitForEvent('Emulation.virtualTimeBudgetExpired');
 await send('Emulation.setVirtualTimePolicy', {
     policy: 'advance',
@@ -207,6 +268,8 @@ const httpResult = {
     reset: '25:00',
     breakMode: '05:00',
     completion: 'Pauzesessie voltooid',
+    themes: 'light, dark, opslag, reload en ongeldige waarde ok',
+    responsiveThemes: 'ok op 375px, 768px en 1440px',
     hamburgerMenu: 'ok op 375px; alle 5 links sluiten en navigeren correct',
     existingFeatures: 'ok',
     consoleErrors: browserErrors,
