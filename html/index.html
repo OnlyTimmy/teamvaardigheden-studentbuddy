@@ -34,14 +34,60 @@
         </nav>
     </header>
     <main>
-        <section id="home" class="content-panel" aria-labelledby="home-heading">
-            <h1 id="home-heading" tabindex="-1">Welkom bij StudentBuddy</h1>
-            <p>Vind studietips, houd je taken bij en neem tijd voor ontspanning.
-                Kies een onderdeel in het menu om aan de slag te gaan. Je hebt geen account nodig.</p>
+        <section id="home" class="content-panel home-panel" aria-labelledby="home-heading">
+            <div>
+                <h1 id="home-heading" tabindex="-1">Welkom bij StudentBuddy</h1>
+                <p>Vind studietips, houd je taken bij en neem tijd voor ontspanning.
+                    Kies een onderdeel in het menu om aan de slag te gaan. Je hebt geen account nodig.</p>
+            </div>
             <aside class="motivational-quote" aria-labelledby="quote-heading">
-                <h2 id="quote-heading">Quote of the day</h2>
-                <blockquote id="motivational-quote"></blockquote>
+                <span class="quote-sparkle" aria-hidden="true">✦</span>
+                <div class="quote-content">
+                    <p class="quote-eyebrow">Een beetje motivatie voor je studiedag</p>
+                    <h2 id="quote-heading">Quote van de dag</h2>
+                    <blockquote id="motivational-quote"></blockquote>
+                </div>
             </aside>
+            <section class="home-features" aria-labelledby="features-heading">
+                <div class="home-features-heading">
+                    <h2 id="features-heading">Waar wil je mee aan de slag?</h2>
+                    <p>De belangrijkste tools voor een fijne en gefocuste studiedag.</p>
+                </div>
+                <div class="home-feature-grid">
+                    <article class="home-feature-card">
+                        <span class="home-feature-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 6.5C9.4 4.8 6.1 4.5 3 5.5v13c3.1-1 6.4-.7 9 1 2.6-1.7 5.9-2 9-1v-13c-3.1-1-6.4-.7-9 1Zm0 0v13"/>
+                            </svg>
+                        </span>
+                        <h3>Studietips</h3>
+                        <p>Ontdek praktische manieren om je focus, planning en studieaanpak te verbeteren.</p>
+                        <a class="home-card-link" href="#studietips">Bekijk studietips <span aria-hidden="true">→</span></a>
+                    </article>
+                    <article class="home-feature-card">
+                        <span class="home-feature-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/>
+                                <path d="m3 5 1 1 2-2m-3 8 1 1 2-2m-3 8 1 1 2-2"/>
+                            </svg>
+                        </span>
+                        <h3>Takenlijst</h3>
+                        <p>Noteer wat je moet doen, volg je voortgang en houd je hoofd wat leger.</p>
+                        <a class="home-card-link" href="#takenlijst">Bekijk je taken <span aria-hidden="true">→</span></a>
+                    </article>
+                    <article class="home-feature-card">
+                        <span class="home-feature-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M20.5 3.5C13 3.5 6 6 5 12c-.7 4 2.2 7 5.5 7 6.5 0 9.5-8 10-15.5Z"/>
+                                <path d="M3 21c2-5 5.5-8.5 11-11"/>
+                            </svg>
+                        </span>
+                        <h3>Ontspanning</h3>
+                        <p>Neem een bewuste pauze met korte oefeningen voor ademhaling, ogen en lichaam.</p>
+                        <a class="home-card-link" href="#ontspanning">Ontdek oefeningen <span aria-hidden="true">→</span></a>
+                    </article>
+                </div>
+            </section>
         </section>
         <section id="studietips" class="content-panel" aria-labelledby="tips-heading">
             <h1 id="tips-heading" tabindex="-1">Studietips</h1>
