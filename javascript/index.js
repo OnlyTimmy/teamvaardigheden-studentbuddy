@@ -1,5 +1,6 @@
 import { studyTips } from './study-tips.js';
 import { relaxationExercises } from './relaxation-exercises.js';
+import { initializePomodoroTimer } from './pomodoro-timer.mjs';
 
 const navigationLinks = document.querySelectorAll('.nav-links a');
 const sections = document.querySelectorAll('main > section');
@@ -46,6 +47,7 @@ function updateNavigation(moveFocus = false) {
 
 window.addEventListener('hashchange', () => updateNavigation(true));
 updateNavigation();
+initializePomodoroTimer();
 
 const taskForm = document.querySelector('.task-form');
 const taskInput = document.querySelector('#task-input');

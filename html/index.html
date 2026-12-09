@@ -16,6 +16,7 @@
                 <li><a href="#home" aria-current="page">Home</a></li>
                 <li><a href="#studietips">Studietips</a></li>
                 <li><a href="#takenlijst">Takenlijst</a></li>
+                <li><a href="#pomodoro">Pomodoro</a></li>
                 <li><a href="#ontspanning">Ontspanning</a></li>
             </ul>
         </nav>
@@ -48,6 +49,36 @@
             <p class="empty-message">Je hebt nog geen taken. Voeg je eerste taak toe.</p>
             <ul class="task-list" aria-label="Mijn taken" aria-live="polite" aria-relevant="additions removals"></ul>
             <p class="storage-note">Je taken worden tijdelijk bewaard en verdwijnen wanneer je deze pagina herlaadt.</p>
+        </section>
+        <section id="pomodoro" class="content-panel" aria-labelledby="pomodoro-heading">
+            <h1 id="pomodoro-heading" tabindex="-1">Pomodoro-timer</h1>
+            <p>Werk 25 minuten met volle aandacht en neem daarna 5 minuten pauze. Zo wissel je focus en herstel bewust af.</p>
+
+            <div class="pomodoro-card">
+                <fieldset class="pomodoro-modes">
+                    <legend>Kies een sessie</legend>
+                    <div class="pomodoro-mode-options">
+                        <button type="button" class="pomodoro-mode is-active" data-pomodoro-mode="study"
+                                aria-pressed="true">Studeren <span>25 minuten</span></button>
+                        <button type="button" class="pomodoro-mode" data-pomodoro-mode="break"
+                                aria-pressed="false">Pauze <span>5 minuten</span></button>
+                    </div>
+                </fieldset>
+
+                <p id="pomodoro-mode-label" class="pomodoro-active-mode">Studie is geselecteerd</p>
+                <p id="pomodoro-time" class="pomodoro-time" role="timer" aria-label="25 minuten resterend">25:00</p>
+                <div id="pomodoro-progress" class="pomodoro-progress" role="progressbar"
+                     aria-label="Voortgang van de sessie" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <span></span>
+                </div>
+
+                <div class="pomodoro-controls">
+                    <button type="button" id="start-pomodoro">Starten</button>
+                    <button type="button" id="pause-pomodoro" class="secondary-button" disabled>Pauzeren</button>
+                    <button type="button" id="reset-pomodoro" class="secondary-button">Resetten</button>
+                </div>
+                <p id="pomodoro-status" class="pomodoro-status" aria-live="assertive" aria-atomic="true">Klaar om te starten.</p>
+            </div>
         </section>
         <section id="ontspanning" class="content-panel" aria-labelledby="relax-heading">
             <h1 id="relax-heading" tabindex="-1">Ontspanning</h1>

@@ -1,0 +1,191 @@
+import assert from 'node:assert/strict';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const debuggingUrl = process.env.CHROME_DEBUGGING_URL ?? 'http://127.0.0.1:9222';
+const httpUrl = 'http://127.0.0.1:8765/html/index.html#pomodoro';
+const fileUrl = `${pathToFileURL(resolve('html/index.html')).href}#pomodoro`;
+const delay = (milliseconds) => new Promise((resolveDelay) => setTimeout(resolveDelay, milliseconds));
+
+const targets = await fetch(`${debuggingUrl}/json/list`).then((response) => response.json());
+const pageTarget = targets.find((target) => target.type === 'page');
+assert.ok(pageTarget, 'Chrome heeft geen beschikbaar paginadoel');
+
+const socket = new WebSocket(pageTarget.webSocketDebuggerUrl);
+await new Promise((resolveOpen, rejectOpen) => {
+    socket.addEventListener('open', resolveOpen, { once: true });
+    socket.addEventListener('error', rejectOpen, { once: true });
+});
+
+let nextMessageId = 1;
+const pendingCommands = new Map();
+const eventWaiters = new Map();
+let browserErrors = [];
+
+socket.addEventListener('message', ({ data }) => {
+    const message = JSON.parse(data);
+    if (message.id) {
+        const pending = pendingCommands.get(message.id);
+        pendingCommands.delete(message.id);
+        if (message.error) {
+            pending.reject(new Error(message.error.message));
+        } else {
+            pending.resolve(message.result);
+        }
+        return;
+    }
+
+    if (message.method === 'Runtime.exceptionThrown') {
+        browserErrors.push(message.params.exceptionDetails.exception?.description
+            ?? message.params.exceptionDetails.text);
+    }
+    if (message.method === 'Log.entryAdded'
+        && message.params.entry.level === 'error'
+        && !message.params.entry.url?.endsWith('/favicon.ico')) {
+        browserErrors.push(message.params.entry.text);
+    }
+
+    const waiters = eventWaiters.get(message.method) ?? [];
+    waiters.splice(0).forEach((resolveEvent) => resolveEvent(message.params));
+});
+
+function send(method, params = {}) {
+    const id = nextMessageId;
+    nextMessageId += 1;
+    socket.send(JSON.stringify({ id, method, params }));
+    return new Promise((resolveCommand, rejectCommand) => {
+        pendingCommands.set(id, { resolve: resolveCommand, reject: rejectCommand });
+    });
+}
+
+function waitForEvent(method, timeout = 10000) {
+    return new Promise((resolveEvent, rejectEvent) => {
+        const waiters = eventWaiters.get(method) ?? [];
+        const timer = setTimeout(() => rejectEvent(new Error(`Timeout voor ${method}`)), timeout);
+        waiters.push((params) => {
+            clearTimeout(timer);
+            resolveEvent(params);
+        });
+        eventWaiters.set(method, waiters);
+    });
+}
+
+async function evaluate(expression) {
+    const result = await send('Runtime.evaluate', {
+        expression,
+        awaitPromise: true,
+        returnByValue: true,
+    });
+    if (result.exceptionDetails) {
+        throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text);
+    }
+    return result.result.value;
+}
+
+async function navigate(url) {
+    browserErrors = [];
+    await send('Page.navigate', { url });
+    for (let attempt = 0; attempt < 50; attempt += 1) {
+        await delay(100);
+        if (await evaluate('document.readyState === "complete"')) {
+            await delay(300);
+            return;
+        }
+    }
+    throw new Error(`Pagina werd niet tijdig geladen: ${url}`);
+}
+
+await send('Page.enable');
+await send('Runtime.enable');
+await send('Log.enable');
+await send('Network.enable');
+await send('Network.setCacheDisabled', { cacheDisabled: true });
+
+await navigate(fileUrl);
+const fileResult = {
+    timerBeforeClick: await evaluate('document.querySelector("#pomodoro-time").textContent'),
+    studyTipCount: await evaluate('document.querySelectorAll("#study-tips-list .study-tip").length'),
+    consoleErrors: browserErrors,
+};
+await evaluate('document.querySelector("#start-pomodoro").click()');
+await delay(1250);
+fileResult.timerAfterClick = await evaluate('document.querySelector("#pomodoro-time").textContent');
+
+await navigate(httpUrl);
+assert.equal(await evaluate('document.querySelector("#pomodoro-time").textContent'), '25:00');
+assert.equal(await evaluate('document.querySelector("#start-pomodoro").disabled'), false);
+
+await evaluate('document.querySelector("#start-pomodoro").click()');
+await delay(1250);
+const studyRunningTime = await evaluate('document.querySelector("#pomodoro-time").textContent');
+if (studyRunningTime === '25:00') {
+    console.error(JSON.stringify({
+        status: await evaluate('document.querySelector("#pomodoro-status").textContent'),
+        startDisabled: await evaluate('document.querySelector("#start-pomodoro").disabled'),
+        pauseDisabled: await evaluate('document.querySelector("#pause-pomodoro").disabled'),
+        browserErrors,
+    }, null, 2));
+}
+assert.notEqual(studyRunningTime, '25:00', 'studietimer telt niet af na Start');
+
+await evaluate('document.querySelector("#pause-pomodoro").click()');
+const pausedTime = await evaluate('document.querySelector("#pomodoro-time").textContent');
+await delay(1250);
+assert.equal(await evaluate('document.querySelector("#pomodoro-time").textContent'), pausedTime);
+assert.equal(await evaluate('document.querySelector("#pause-pomodoro").textContent'), 'Hervatten');
+
+await evaluate('document.querySelector("#pause-pomodoro").click()');
+await delay(1250);
+assert.notEqual(await evaluate('document.querySelector("#pomodoro-time").textContent'), pausedTime);
+
+await evaluate('document.querySelector("#reset-pomodoro").click()');
+assert.equal(await evaluate('document.querySelector("#pomodoro-time").textContent'), '25:00');
+
+await evaluate('document.querySelector("[data-pomodoro-mode=break]").click()');
+assert.equal(await evaluate('document.querySelector("#pomodoro-time").textContent'), '05:00');
+await evaluate('document.querySelector("#start-pomodoro").click()');
+await delay(1250);
+assert.notEqual(await evaluate('document.querySelector("#pomodoro-time").textContent'), '05:00');
+
+assert.equal(await evaluate('document.querySelectorAll("#study-tips-list .study-tip").length'), 4);
+await evaluate(`
+    location.hash = 'takenlijst';
+    document.querySelector('#task-input').value = 'Browsertest';
+    document.querySelector('.task-form').requestSubmit();
+`);
+await delay(100);
+assert.equal(await evaluate('document.querySelectorAll(".task-list .task-item").length'), 1);
+assert.equal(await evaluate(`document.querySelector('a[href="#takenlijst"]').getAttribute('aria-current')`), 'page');
+
+await evaluate(`
+    location.hash = 'ontspanning';
+    document.querySelector('[data-start-exercise="breathing"]').click();
+`);
+await delay(400);
+assert.equal(await evaluate('document.querySelector("#exercise-player").hidden'), false);
+assert.notEqual(await evaluate('document.querySelector("#exercise-timer").textContent'), '');
+await evaluate('document.querySelector("#stop-exercise").click()');
+
+const virtualTimeFinished = waitForEvent('Emulation.virtualTimeBudgetExpired');
+await send('Emulation.setVirtualTimePolicy', {
+    policy: 'advance',
+    budget: 301000,
+    maxVirtualTimeTaskStarvationCount: 100,
+});
+await virtualTimeFinished;
+assert.equal(await evaluate('document.querySelector("#pomodoro-time").textContent'), '00:00');
+assert.match(await evaluate('document.querySelector("#pomodoro-status").textContent'), /Pauzesessie voltooid/);
+
+assert.deepEqual(browserErrors, [], `Consolefouten via HTTP: ${browserErrors.join('\n')}`);
+const httpResult = {
+    start: studyRunningTime,
+    pause: pausedTime,
+    reset: '25:00',
+    breakMode: '05:00',
+    completion: 'Pauzesessie voltooid',
+    existingFeatures: 'ok',
+    consoleErrors: browserErrors,
+};
+
+console.log(JSON.stringify({ http: httpResult, file: fileResult }, null, 2));
+socket.close();
