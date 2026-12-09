@@ -4,17 +4,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>StudentBuddy</title>
+    <script src="../javascript/theme.js"></script>
     <link rel="stylesheet" href="../css/style.css">
     <script src="../javascript/index.js" type="module"></script>
 </head>
 <body>
     <header class="site-header">
-        <a class="brand" href="#home">StudentBuddy</a>
+        <div class="header-brand">
+            <a class="brand" href="#home">StudentBuddy</a>
+            <p>Overzicht in je studentenleven</p>
+        </div>
+        <button class="theme-toggle" type="button" aria-pressed="false"
+                aria-label="Schakel naar donkere modus" hidden>
+            <span class="theme-icon" aria-hidden="true">☾</span>
+            <span class="theme-label">Donkere modus</span>
+        </button>
         <button class="menu-toggle" type="button" aria-controls="main-navigation" aria-expanded="false" hidden>
             <span class="menu-icon" aria-hidden="true"></span>
-            Menu
+            <span class="menu-label">Menu</span>
         </button>
-        <p>Overzicht in je studentenleven</p>
         <nav id="main-navigation" aria-label="Hoofdnavigatie">
             <ul class="nav-links">
                 <li><a href="#home" aria-current="page">Home</a></li>
