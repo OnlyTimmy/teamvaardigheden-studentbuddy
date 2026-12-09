@@ -96,6 +96,9 @@ const taskInput = document.querySelector('#task-input');
 const taskError = document.querySelector('#task-error');
 const taskList = document.querySelector('.task-list');
 const emptyMessage = document.querySelector('.empty-message');
+const storageNote = document.querySelector('#takenlijst .storage-note');
+const taskStorageKey = 'studentbuddy.tasks';
+const storageSuccessMessage = storageNote.textContent;
 let nextTaskId = 0;
 
 function clearValidation() {
@@ -107,17 +110,57 @@ function updateEmptyMessage() {
     emptyMessage.hidden = taskList.children.length > 0;
 }
 
-function createTaskItem(taskText) {
+function saveTasks() {
+    const tasks = Array.from(taskList.children, (taskItem) => ({
+        text: taskItem.querySelector('.task-text').textContent,
+        completed: taskItem.querySelector('.task-checkbox').checked,
+    }));
+
+    try {
+        localStorage.setItem(taskStorageKey, JSON.stringify(tasks));
+        storageNote.textContent = storageSuccessMessage;
+    } catch {
+        storageNote.textContent = 'Je taken kunnen niet worden opgeslagen in deze browser. Ze blijven alleen beschikbaar zolang deze pagina open blijft.';
+    }
+}
+
+function loadTasks() {
+    const loadErrorMessage = 'Je opgeslagen taken konden niet worden geladen. Je kunt wel nieuwe taken toevoegen.';
+
+    try {
+        const tasks = JSON.parse(localStorage.getItem(taskStorageKey) ?? '[]');
+
+        const validTasks = Array.isArray(tasks) && tasks.every((task) => task !== null
+            && typeof task === 'object'
+            && typeof task.text === 'string'
+            && task.text.trim().length > 0
+            && typeof task.completed === 'boolean');
+
+        if (validTasks) {
+            tasks.forEach(({ text, completed }) => taskList.append(createTaskItem(text, completed)));
+        } else {
+            storageNote.textContent = loadErrorMessage;
+        }
+    } catch {
+        storageNote.textContent = loadErrorMessage;
+    }
+
+    updateEmptyMessage();
+}
+
+function createTaskItem(taskText, completed = false) {
     const taskId = `task-${nextTaskId}`;
     nextTaskId += 1;
 
     const taskItem = document.createElement('li');
     taskItem.className = 'task-item';
+    taskItem.classList.toggle('completed', completed);
 
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.id = taskId;
     checkbox.className = 'task-checkbox';
+    checkbox.checked = completed;
     checkbox.setAttribute('aria-label', `Markeer "${taskText}" als voltooid`);
 
     const taskLabel = document.createElement('label');
@@ -135,6 +178,8 @@ function createTaskItem(taskText) {
     return taskItem;
 }
 
+loadTasks();
+
 taskForm.addEventListener('submit', (event) => {
     event.preventDefault();
 
@@ -149,6 +194,7 @@ taskForm.addEventListener('submit', (event) => {
 
     taskList.append(createTaskItem(taskText));
     updateEmptyMessage();
+    saveTasks();
 
     taskInput.value = '';
     clearValidation();
@@ -161,6 +207,7 @@ taskList.addEventListener('change', (event) => {
     }
 
     event.target.closest('.task-item').classList.toggle('completed', event.target.checked);
+    saveTasks();
 });
 
 taskList.addEventListener('click', (event) => {
@@ -170,6 +217,7 @@ taskList.addEventListener('click', (event) => {
 
     event.target.closest('.task-item').remove();
     updateEmptyMessage();
+    saveTasks();
 });
 
 taskInput.addEventListener('input', clearValidation);
