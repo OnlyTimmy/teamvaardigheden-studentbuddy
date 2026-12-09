@@ -100,6 +100,12 @@ await send('Runtime.enable');
 await send('Log.enable');
 await send('Network.enable');
 await send('Network.setCacheDisabled', { cacheDisabled: true });
+await send('Emulation.setDeviceMetricsOverride', {
+    width: 375,
+    height: 812,
+    deviceScaleFactor: 1,
+    mobile: true,
+});
 
 await navigate(fileUrl);
 const fileResult = {
@@ -112,6 +118,24 @@ await delay(1250);
 fileResult.timerAfterClick = await evaluate('document.querySelector("#pomodoro-time").textContent');
 
 await navigate(httpUrl);
+assert.equal(await evaluate('window.innerWidth'), 375);
+assert.equal(await evaluate('document.querySelector(".menu-toggle").hidden'), false);
+assert.equal(await evaluate('getComputedStyle(document.querySelector("#main-navigation")).display'), 'none');
+assert.deepEqual(
+    await evaluate('[...document.querySelectorAll(".nav-links a")].map((link) => link.hash)'),
+    ['#home', '#studietips', '#takenlijst', '#pomodoro', '#ontspanning'],
+);
+
+for (const sectionId of ['home', 'studietips', 'takenlijst', 'ontspanning', 'pomodoro']) {
+    await evaluate('document.querySelector(".menu-toggle").click()');
+    assert.equal(await evaluate('document.querySelector(".menu-toggle").getAttribute("aria-expanded")'), 'true');
+    await evaluate(`document.querySelector('a[href="#${sectionId}"]').click()`);
+    await delay(100);
+    assert.equal(await evaluate('location.hash'), `#${sectionId}`);
+    assert.equal(await evaluate(`document.querySelector('#${sectionId}').hidden`), false);
+    assert.equal(await evaluate('document.querySelector(".menu-toggle").getAttribute("aria-expanded")'), 'false');
+}
+
 assert.equal(await evaluate('document.querySelector("#pomodoro-time").textContent'), '25:00');
 assert.equal(await evaluate('document.querySelector("#start-pomodoro").disabled'), false);
 
@@ -183,6 +207,7 @@ const httpResult = {
     reset: '25:00',
     breakMode: '05:00',
     completion: 'Pauzesessie voltooid',
+    hamburgerMenu: 'ok op 375px; alle 5 links sluiten en navigeren correct',
     existingFeatures: 'ok',
     consoleErrors: browserErrors,
 };

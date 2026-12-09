@@ -75,6 +75,57 @@ body {
     text-underline-offset: 0.25rem;
 }
 
+.menu-toggle:not([hidden]) {
+    display: none;
+}
+
+@media (width < 48rem) {
+    .site-header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        column-gap: 0.5rem;
+    }
+
+    .site-header p,
+    .site-header nav {
+        grid-column: 1 / -1;
+    }
+
+    .menu-toggle:not([hidden]) {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.75rem;
+        border-color: currentColor;
+    }
+
+    .menu-toggle:focus-visible {
+        outline-color: #fff;
+    }
+
+    .menu-icon {
+        width: 1.125rem;
+        height: 0.875rem;
+        border-block: 2px solid currentColor;
+        background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+    }
+
+    .menu-toggle:not([hidden])[aria-expanded="false"] ~ nav {
+        display: none;
+    }
+
+    .site-header .nav-links {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .nav-links a {
+        justify-content: flex-start;
+        text-align: start;
+    }
+}
+
 main {
     display: grid;
     gap: 1rem;
@@ -450,6 +501,8 @@ input[aria-invalid="true"] {
 }
 
 .exercise-visual {
+    --phase-duration: 1s;
+
     display: grid;
     place-items: center;
     width: clamp(7rem, 40vw, 9rem);
