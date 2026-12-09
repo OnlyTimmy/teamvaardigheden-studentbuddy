@@ -1,5 +1,6 @@
 import { studyTips } from './study-tips.js';
 import { relaxationExercises } from './relaxation-exercises.js';
+import { motivationalQuotes } from './motivational-quotes.js';
 import { initializePomodoroTimer } from './pomodoro-timer.mjs';
 
 const navigationLinks = document.querySelectorAll('.nav-links a');
@@ -7,6 +8,9 @@ const menuToggle = document.querySelector('.menu-toggle');
 const mobileNavigation = window.matchMedia('(width < 48rem)');
 const sections = document.querySelectorAll('main > section');
 const studyTipsList = document.querySelector('#study-tips-list');
+const motivationalQuote = document.querySelector('#motivational-quote');
+
+motivationalQuote.textContent = motivationalQuotes[Math.floor(Math.random() * motivationalQuotes.length)];
 
 studyTips.forEach(({ title, explanation }) => {
     const tip = document.createElement('li');
