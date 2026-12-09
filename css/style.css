@@ -257,9 +257,9 @@ main {
 .motivational-quote {
     padding: 1rem;
     margin-top: 1.5rem;
-    border-left: 0.3rem solid #217cba;
+    border-left: 0.3rem solid var(--color-focus);
     border-radius: 0.5rem;
-    background: #f2f6f8;
+    background: var(--color-surface-soft);
 }
 
 .motivational-quote h2,
@@ -268,7 +268,7 @@ main {
 }
 
 .motivational-quote h2 {
-    color: #174d53;
+    color: var(--color-accent-text);
     font-size: 1rem;
 }
 
