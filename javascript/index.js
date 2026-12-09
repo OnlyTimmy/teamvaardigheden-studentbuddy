@@ -2,6 +2,8 @@ import { studyTips } from './study-tips.js';
 import { relaxationExercises } from './relaxation-exercises.js';
 
 const navigationLinks = document.querySelectorAll('.nav-links a');
+const menuToggle = document.querySelector('.menu-toggle');
+const mobileNavigation = window.matchMedia('(width < 48rem)');
 const sections = document.querySelectorAll('main > section');
 const studyTipsList = document.querySelector('#study-tips-list');
 
@@ -44,8 +46,44 @@ function updateNavigation(moveFocus = false) {
     }
 }
 
-window.addEventListener('hashchange', () => updateNavigation(true));
+function closeMenu() {
+    menuToggle.setAttribute('aria-expanded', 'false');
+}
+
+menuToggle.addEventListener('click', () => {
+    const expanded = menuToggle.getAttribute('aria-expanded') === 'true';
+    menuToggle.setAttribute('aria-expanded', String(!expanded));
+});
+
+menuToggle.closest('header').addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
+        closeMenu();
+        menuToggle.focus();
+    }
+});
+
+mobileNavigation.addEventListener('change', closeMenu);
+
+navigationLinks.forEach((link) => {
+    link.addEventListener('click', (event) => {
+        if (!mobileNavigation.matches || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+            return;
+        }
+
+        closeMenu();
+        if (link.hash === window.location.hash) {
+            event.preventDefault();
+            updateNavigation(true);
+        }
+    });
+});
+
+window.addEventListener('hashchange', () => {
+    closeMenu();
+    updateNavigation(true);
+});
 updateNavigation();
+menuToggle.hidden = false;
 
 const taskForm = document.querySelector('.task-form');
 const taskInput = document.querySelector('#task-input');

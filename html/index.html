@@ -10,8 +10,12 @@
 <body>
     <header class="site-header">
         <a class="brand" href="#home">StudentBuddy</a>
+        <button class="menu-toggle" type="button" aria-controls="main-navigation" aria-expanded="false" hidden>
+            <span class="menu-icon" aria-hidden="true"></span>
+            Menu
+        </button>
         <p>Overzicht in je studentenleven</p>
-        <nav aria-label="Hoofdnavigatie">
+        <nav id="main-navigation" aria-label="Hoofdnavigatie">
             <ul class="nav-links">
                 <li><a href="#home" aria-current="page">Home</a></li>
                 <li><a href="#studietips">Studietips</a></li>
