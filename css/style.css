@@ -318,6 +318,103 @@ input[aria-invalid="true"] {
     font-size: 0.875rem;
 }
 
+.pomodoro-card {
+    max-width: 38rem;
+    padding: clamp(1rem, 5vw, 2rem);
+    margin: 1.5rem auto 0;
+    border: 1px solid #b8cbd0;
+    border-radius: 0.75rem;
+    background: #f8fbfb;
+    text-align: center;
+}
+
+.pomodoro-modes {
+    padding: 0;
+    border: 0;
+    margin: 0;
+}
+
+.pomodoro-modes legend {
+    width: 100%;
+    margin-bottom: 0.75rem;
+    font-weight: 700;
+}
+
+.pomodoro-mode-options,
+.pomodoro-controls {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.pomodoro-mode {
+    background: transparent;
+    color: #174d53;
+}
+
+.pomodoro-mode:hover {
+    background: #e8f0f1;
+}
+
+.pomodoro-mode.is-active {
+    border-color: #174d53;
+    background: #174d53;
+    color: #fff;
+}
+
+.pomodoro-mode span {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+.pomodoro-active-mode {
+    margin: 1.5rem 0 0;
+    color: #50636e;
+    font-weight: 700;
+}
+
+.pomodoro-time {
+    margin: 0.25rem 0 1rem;
+    color: #174d53;
+    font-size: clamp(3.5rem, 18vw, 6rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.pomodoro-progress {
+    height: 0.75rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #d7e2e7;
+}
+
+.pomodoro-progress span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: #217cba;
+    transition: width 250ms linear;
+}
+
+.pomodoro-controls {
+    margin-top: 1.5rem;
+}
+
+.pomodoro-status {
+    min-height: 1.5rem;
+    margin: 1rem 0 0;
+    color: #50636e;
+    font-weight: 600;
+}
+
+.pomodoro-status.is-complete {
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    background: #cce8d3;
+    color: #174d53;
+}
+
 .relaxation-options {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
@@ -523,6 +620,14 @@ input[aria-invalid="true"] {
         display: flex;
         flex-wrap: wrap;
     }
+
+    .pomodoro-mode-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pomodoro-controls {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
 
 @media (min-width: 48rem) {
@@ -543,7 +648,8 @@ input[aria-invalid="true"] {
 
 @media (prefers-reduced-motion: reduce) {
     .exercise-visual,
-    .exercise-progress span {
+    .exercise-progress span,
+    .pomodoro-progress span {
         transition-duration: 1ms;
     }
 }
