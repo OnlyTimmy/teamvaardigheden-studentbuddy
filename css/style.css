@@ -29,6 +29,9 @@
     --color-visual: #cce7e4;
     --color-stopped: #e1e8ec;
     --color-focus-shadow: rgb(33 124 186 / 15%);
+    --color-points-bg: rgb(255 255 255 / 12%);
+    --color-points-border: rgb(255 255 255 / 35%);
+    --color-points-icon: #ffd166;
 }
 
 :root[data-theme="dark"] {
@@ -88,6 +91,26 @@ body {
 
 .header-brand p {
     margin: 0;
+}
+
+.header-brand .points-display {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.625rem;
+    margin-top: 0.5rem;
+    border: 1px solid var(--color-points-border);
+    border-radius: 999px;
+    background: var(--color-points-bg);
+    font-size: 0.875rem;
+}
+
+.points-display strong {
+    font-variant-numeric: tabular-nums;
+}
+
+.points-icon {
+    color: var(--color-points-icon);
 }
 
 .site-header nav {

@@ -70,6 +70,16 @@ function waitForEvent(method, timeout = 10000) {
     });
 }
 
+async function advanceVirtualTime(milliseconds) {
+    const virtualTimeFinished = waitForEvent('Emulation.virtualTimeBudgetExpired');
+    await send('Emulation.setVirtualTimePolicy', {
+        policy: 'advance',
+        budget: milliseconds,
+        maxVirtualTimeTaskStarvationCount: 100,
+    });
+    await virtualTimeFinished;
+}
+
 async function evaluate(expression) {
     const result = await send('Runtime.evaluate', {
         expression,
@@ -118,8 +128,12 @@ await delay(1250);
 fileResult.timerAfterClick = await evaluate('document.querySelector("#pomodoro-time").textContent');
 
 await navigate(httpUrl);
-await evaluate('localStorage.removeItem("studentbuddy-theme")');
+await evaluate(`
+    localStorage.removeItem('studentbuddy-theme');
+    localStorage.removeItem('studentbuddy-points');
+`);
 await navigate(httpUrl);
+assert.equal(await evaluate('document.querySelector("#points-balance").textContent'), '0');
 assert.equal(await evaluate('document.documentElement.dataset.theme'), 'light');
 assert.equal(await evaluate('document.querySelector(".theme-toggle").hidden'), false);
 assert.equal(await evaluate('document.querySelector(".theme-toggle").getAttribute("aria-label")'), 'Schakel naar donkere modus');
@@ -221,6 +235,7 @@ assert.notEqual(await evaluate('document.querySelector("#pomodoro-time").textCon
 
 await evaluate('document.querySelector("#reset-pomodoro").click()');
 assert.equal(await evaluate('document.querySelector("#pomodoro-time").textContent'), '25:00');
+assert.equal(await evaluate('document.querySelector("#points-balance").textContent'), '0');
 
 await evaluate('document.querySelector("[data-pomodoro-mode=break]").click()');
 assert.equal(await evaluate('document.querySelector("#pomodoro-time").textContent'), '05:00');
@@ -251,15 +266,27 @@ await evaluate('document.querySelector(".theme-toggle").click()');
 assert.equal(await evaluate('document.documentElement.dataset.theme'), 'light');
 assert.equal(await evaluate('localStorage.getItem("studentbuddy-theme")'), 'light');
 
-const virtualTimeFinished = waitForEvent('Emulation.virtualTimeBudgetExpired');
-await send('Emulation.setVirtualTimePolicy', {
-    policy: 'advance',
-    budget: 301000,
-    maxVirtualTimeTaskStarvationCount: 100,
-});
-await virtualTimeFinished;
+await advanceVirtualTime(301000);
 assert.equal(await evaluate('document.querySelector("#pomodoro-time").textContent'), '00:00');
 assert.match(await evaluate('document.querySelector("#pomodoro-status").textContent'), /Pauzesessie voltooid/);
+assert.equal(await evaluate('document.querySelector("#points-balance").textContent'), '0');
+
+await evaluate(`
+    document.querySelector('[data-pomodoro-mode="study"]').click();
+    document.querySelector('#start-pomodoro').click();
+`);
+await advanceVirtualTime(1501000);
+assert.equal(await evaluate('document.querySelector("#points-balance").textContent'), '10');
+assert.equal(await evaluate('localStorage.getItem("studentbuddy-points")'), '10');
+assert.match(await evaluate('document.querySelector("#pomodoro-status").textContent'), /10 punten verdiend/);
+
+await evaluate(`
+    document.querySelector('#reset-pomodoro').click();
+    document.querySelector('#start-pomodoro').click();
+`);
+await advanceVirtualTime(1501000);
+assert.equal(await evaluate('document.querySelector("#points-balance").textContent'), '20');
+assert.equal(await evaluate('localStorage.getItem("studentbuddy-points")'), '20');
 
 assert.deepEqual(browserErrors, [], `Consolefouten via HTTP: ${browserErrors.join('\n')}`);
 const httpResult = {
@@ -267,7 +294,8 @@ const httpResult = {
     pause: pausedTime,
     reset: '25:00',
     breakMode: '05:00',
-    completion: 'Pauzesessie voltooid',
+    completion: 'Pauze voltooid zonder punten; twee studiesessies leveren 20 punten op',
+    points: '0, 10 en 20 direct zichtbaar en opgeslagen',
     themes: 'light, dark, opslag, reload en ongeldige waarde ok',
     responsiveThemes: 'ok op 375px, 768px en 1440px',
     hamburgerMenu: 'ok op 375px; alle 5 links sluiten en navigeren correct',

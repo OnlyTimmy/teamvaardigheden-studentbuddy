@@ -3,6 +3,28 @@ export const POMODORO_MODES = {
     break: { label: 'Pauze', durationSeconds: 5 * 60 },
 };
 
+export const STUDY_COMPLETION_REWARD = 10;
+
+export function createPomodoroRewardTracker(pointsStore) {
+    let rewardedCurrentSession = false;
+
+    return {
+        startNewSession() {
+            rewardedCurrentSession = false;
+        },
+
+        rewardCompletion(modeId) {
+            if (modeId !== 'study' || rewardedCurrentSession || !pointsStore) {
+                return 0;
+            }
+
+            rewardedCurrentSession = true;
+            pointsStore.addPoints(STUDY_COMPLETION_REWARD);
+            return STUDY_COMPLETION_REWARD;
+        },
+    };
+}
+
 export class CountdownTimer {
     constructor({
         durationSeconds,
@@ -98,7 +120,7 @@ function formatTime(totalSeconds) {
     return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
 }
 
-export function initializePomodoroTimer() {
+export function initializePomodoroTimer({ pointsStore } = {}) {
     const timeDisplay = document.querySelector('#pomodoro-time');
     if (!timeDisplay) {
         return;
@@ -113,6 +135,7 @@ export function initializePomodoroTimer() {
     const resetButton = document.querySelector('#reset-pomodoro');
     const status = document.querySelector('#pomodoro-status');
     let activeModeId = 'study';
+    const rewardTracker = createPomodoroRewardTracker(pointsStore);
 
     function render(remainingSeconds, progressPercentage) {
         const minutes = Math.floor(remainingSeconds / 60);
@@ -133,10 +156,13 @@ export function initializePomodoroTimer() {
         onTick: render,
         onComplete: () => {
             const mode = POMODORO_MODES[activeModeId];
+            const earnedPoints = rewardTracker.rewardCompletion(activeModeId);
             startButton.disabled = true;
             pauseButton.disabled = true;
             pauseButton.textContent = 'Pauzeren';
-            status.textContent = `${mode.label}sessie voltooid! Kies een sessie om verder te gaan.`;
+            status.textContent = earnedPoints > 0
+                ? `Goed gedaan! Je hebt 25 minuten gestudeerd en ${earnedPoints} punten verdiend.`
+                : `${mode.label}sessie voltooid! Kies een sessie om verder te gaan.`;
             status.classList.add('is-complete');
         },
     });
@@ -149,6 +175,7 @@ export function initializePomodoroTimer() {
 
         activeModeId = modeId;
         timer.reset(mode.durationSeconds);
+        rewardTracker.startNewSession();
         modeButtons.forEach((button) => {
             const isActive = button.dataset.pomodoroMode === modeId;
             button.classList.toggle('is-active', isActive);
@@ -188,6 +215,7 @@ export function initializePomodoroTimer() {
 
     resetButton.addEventListener('click', () => {
         timer.reset(POMODORO_MODES[activeModeId].durationSeconds);
+        rewardTracker.startNewSession();
         startButton.disabled = false;
         pauseButton.disabled = true;
         pauseButton.textContent = 'Pauzeren';

@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CountdownTimer, POMODORO_MODES } from '../javascript/pomodoro-timer.mjs';
+import {
+    CountdownTimer,
+    createPomodoroRewardTracker,
+    POMODORO_MODES,
+    STUDY_COMPLETION_REWARD,
+} from '../javascript/pomodoro-timer.mjs';
 
 function createTimer(durationSeconds = 10) {
     let currentTime = 0;
@@ -105,4 +110,38 @@ test('herhaald starten maakt geen tweede interval', () => {
     clock.timer.start();
 
     assert.equal(clock.timer.endsAt, endTimeAfterFirstStart);
+});
+
+test('een voltooide studiesessie levert exact eenmaal tien punten op', () => {
+    let balance = 0;
+    const rewards = createPomodoroRewardTracker({
+        addPoints(amount) {
+            balance += amount;
+        },
+    });
+
+    assert.equal(rewards.rewardCompletion('study'), STUDY_COMPLETION_REWARD);
+    assert.equal(rewards.rewardCompletion('study'), 0);
+    assert.equal(balance, 10);
+});
+
+test('een tweede volledig afgeronde studiesessie brengt het saldo op twintig', () => {
+    let balance = 0;
+    const rewards = createPomodoroRewardTracker({ addPoints: (amount) => { balance += amount; } });
+
+    rewards.rewardCompletion('study');
+    rewards.startNewSession();
+    rewards.rewardCompletion('study');
+    assert.equal(balance, 20);
+});
+
+test('pauze, vroegtijdige reset en moduswissel leveren geen punten op', () => {
+    let balance = 0;
+    const rewards = createPomodoroRewardTracker({ addPoints: (amount) => { balance += amount; } });
+
+    rewards.rewardCompletion('break');
+    rewards.startNewSession();
+    rewards.startNewSession();
+    rewards.rewardCompletion('break');
+    assert.equal(balance, 0);
 });

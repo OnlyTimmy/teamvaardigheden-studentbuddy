@@ -2,6 +2,7 @@ import { studyTips } from './study-tips.js';
 import { relaxationExercises } from './relaxation-exercises.js';
 import { motivationalQuotes } from './motivational-quotes.js';
 import { initializePomodoroTimer } from './pomodoro-timer.mjs';
+import { createPointsStore, initializePointsDisplay } from './points.mjs';
 
 const navigationLinks = document.querySelectorAll('.nav-links a');
 const menuToggle = document.querySelector('.menu-toggle');
@@ -89,7 +90,9 @@ window.addEventListener('hashchange', () => {
 });
 updateNavigation();
 menuToggle.hidden = false;
-initializePomodoroTimer();
+const pointsStore = createPointsStore();
+initializePointsDisplay(pointsStore);
+initializePomodoroTimer({ pointsStore });
 
 const taskForm = document.querySelector('.task-form');
 const taskInput = document.querySelector('#task-input');
