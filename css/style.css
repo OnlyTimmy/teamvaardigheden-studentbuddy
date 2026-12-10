@@ -475,6 +475,14 @@ form {
     margin-top: 1.5rem;
 }
 
+.contact-form {
+    max-width: 40rem;
+}
+
+.contact-field {
+    margin-bottom: 1rem;
+}
+
 label {
     display: block;
     margin-bottom: 0.5rem;
@@ -488,7 +496,8 @@ label {
 }
 
 input,
-button {
+button,
+textarea {
     max-width: 100%;
     font: inherit;
     border-radius: 0.5rem;
@@ -502,6 +511,16 @@ input {
     border: 1px solid var(--color-input-border);
     background: var(--color-surface);
     color: var(--color-text);
+}
+
+textarea {
+    display: block;
+    width: 100%;
+    min-height: 10rem;
+    border: 1px solid var(--color-input-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    resize: vertical;
 }
 
 button {
@@ -524,6 +543,7 @@ button:disabled {
 }
 
 input:focus-visible,
+textarea:focus-visible,
 button:focus-visible,
 a:focus-visible,
 h1:focus-visible {
@@ -535,7 +555,8 @@ h1:focus-visible {
     outline-color: var(--color-primary-contrast);
 }
 
-input[aria-invalid="true"] {
+input[aria-invalid="true"],
+textarea[aria-invalid="true"] {
     border-color: var(--color-danger);
 }
 
@@ -546,6 +567,19 @@ input[aria-invalid="true"] {
 
 .error:empty {
     display: none;
+}
+
+.contact-note {
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+}
+
+.contact-status {
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    margin: 1rem 0 0;
+    background: var(--color-success-bg);
+    color: var(--color-text);
 }
 
 .task-list {

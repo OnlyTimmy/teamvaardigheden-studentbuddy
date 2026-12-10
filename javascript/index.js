@@ -225,6 +225,54 @@ taskList.addEventListener('click', (event) => {
 
 taskInput.addEventListener('input', clearValidation);
 
+const contactForm = document.querySelector('.contact-form');
+const contactFields = Array.from(contactForm.querySelectorAll('input, textarea'));
+const contactStatus = document.querySelector('#contact-status');
+
+function clearContactValidation() {
+    contactFields.forEach((field) => {
+        field.removeAttribute('aria-invalid');
+        document.querySelector(`#${field.id}-error`).textContent = '';
+    });
+}
+
+contactForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    clearContactValidation();
+    contactStatus.hidden = true;
+
+    const invalidField = contactFields.find((field) => {
+        const isEmpty = field.value.trim().length === 0;
+        const isInvalidEmail = field.type === 'email' && !field.checkValidity();
+        if (!isEmpty && !isInvalidEmail) {
+            return false;
+        }
+
+        field.setAttribute('aria-invalid', 'true');
+        document.querySelector(`#${field.id}-error`).textContent = isEmpty
+            ? 'Vul dit veld in.'
+            : 'Vul een geldig e-mailadres in.';
+        return true;
+    });
+
+    if (invalidField) {
+        invalidField.focus();
+        return;
+    }
+
+    contactForm.reset();
+    contactStatus.textContent = 'Bedankt voor de feedback!';
+    contactStatus.hidden = false;
+});
+
+contactFields.forEach((field) => {
+    field.addEventListener('input', () => {
+        field.removeAttribute('aria-invalid');
+        document.querySelector(`#${field.id}-error`).textContent = '';
+        contactStatus.hidden = true;
+    });
+});
+
 const exercisePlayer = document.querySelector('#exercise-player');
 const exerciseTitle = document.querySelector('#exercise-title');
 const exerciseDescription = document.querySelector('#exercise-description');
