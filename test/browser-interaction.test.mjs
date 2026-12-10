@@ -194,10 +194,10 @@ assert.equal(await evaluate('document.querySelector(".menu-toggle").hidden'), fa
 assert.equal(await evaluate('getComputedStyle(document.querySelector("#main-navigation")).display'), 'none');
 assert.deepEqual(
     await evaluate('[...document.querySelectorAll(".nav-links a")].map((link) => link.hash)'),
-    ['#home', '#studietips', '#takenlijst', '#pomodoro', '#ontspanning'],
+    ['#home', '#studietips', '#takenlijst', '#pomodoro', '#ontspanning', '#contact'],
 );
 
-for (const sectionId of ['home', 'studietips', 'takenlijst', 'ontspanning', 'pomodoro']) {
+for (const sectionId of ['home', 'studietips', 'takenlijst', 'ontspanning', 'pomodoro', 'contact']) {
     await evaluate('document.querySelector(".menu-toggle").click()');
     assert.equal(await evaluate('document.querySelector(".menu-toggle").getAttribute("aria-expanded")'), 'true');
     await evaluate(`document.querySelector('a[href="#${sectionId}"]').click()`);
@@ -209,6 +209,33 @@ for (const sectionId of ['home', 'studietips', 'takenlijst', 'ontspanning', 'pom
 
 assert.equal(await evaluate('document.querySelector("#pomodoro-time").textContent'), '25:00');
 assert.equal(await evaluate('document.querySelector("#start-pomodoro").disabled'), false);
+
+await evaluate(`
+    location.hash = 'contact';
+    document.querySelector('.contact-form').requestSubmit();
+`);
+assert.equal(await evaluate('document.querySelector("#contact-name-error").textContent'), 'Vul dit veld in.');
+assert.equal(await evaluate('document.querySelector("#contact-name").getAttribute("aria-invalid")'), 'true');
+
+await evaluate(`
+    document.querySelector("#contact-name").value = 'Teststudent';
+    document.querySelector("#contact-email").value = 'geen-email';
+    document.querySelector("#contact-message").value = 'Een suggestie.';
+    document.querySelector('.contact-form').requestSubmit();
+`);
+assert.equal(await evaluate('document.querySelector("#contact-email-error").textContent'), 'Vul een geldig e-mailadres in.');
+assert.equal(await evaluate('document.querySelector("#contact-email").getAttribute("aria-invalid")'), 'true');
+
+await evaluate(`
+    document.querySelector("#contact-email").value = 'student@example.com';
+    document.querySelector('.contact-form').requestSubmit();
+`);
+assert.equal(await evaluate('document.querySelector("#contact-status").hidden'), false);
+assert.match(await evaluate('document.querySelector("#contact-status").textContent'), /niet verzonden of opgeslagen/);
+assert.deepEqual(
+    await evaluate('[...document.querySelectorAll(".contact-form input, .contact-form textarea")].map((field) => field.value)'),
+    ['', '', ''],
+);
 
 await evaluate('document.querySelector("#start-pomodoro").click()');
 await delay(1250);
@@ -298,7 +325,8 @@ const httpResult = {
     points: '0, 10 en 20 direct zichtbaar en opgeslagen',
     themes: 'light, dark, opslag, reload en ongeldige waarde ok',
     responsiveThemes: 'ok op 375px, 768px en 1440px',
-    hamburgerMenu: 'ok op 375px; alle 5 links sluiten en navigeren correct',
+    hamburgerMenu: 'ok op 375px; alle 6 links sluiten en navigeren correct',
+    contactForm: 'verplichte velden, e-mailvalidatie, formulier leegmaken en statusmelding ok',
     existingFeatures: 'ok',
     consoleErrors: browserErrors,
 };
