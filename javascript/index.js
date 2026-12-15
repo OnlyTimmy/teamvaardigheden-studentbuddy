@@ -225,18 +225,23 @@ taskList.addEventListener('click', (event) => {
 
 taskInput.addEventListener('input', clearValidation);
 
+// Contact form validation
 const contactForm = document.querySelector('.contact-form');
 const contactFields = Array.from(contactForm.querySelectorAll('input, textarea'));
 const contactStatus = document.querySelector('#contact-status');
 
 function clearContactValidation() {
     contactFields.forEach((field) => {
+        // accessibility attribute that indicates whether an input field contains invalid data
         field.removeAttribute('aria-invalid');
         document.querySelector(`#${field.id}-error`).textContent = '';
     });
 }
 
+// Here we tell javascript it needs to react when someone submits the form. 
 contactForm.addEventListener('submit', (event) => {
+    // Normally a html form makes sure that the browser sends the form 
+    // and refreshes the page but we want to control the input ourself.
     event.preventDefault();
     clearContactValidation();
     contactStatus.hidden = true;
@@ -256,6 +261,8 @@ contactForm.addEventListener('submit', (event) => {
     });
 
     if (invalidField) {
+        //we move the keyboard focus to the invalid input field with the 
+        // .focus() method and return
         invalidField.focus();
         return;
     }

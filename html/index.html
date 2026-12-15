@@ -201,12 +201,13 @@
         <section id="contact" class="content-panel" aria-labelledby="contact-heading">
             <h1 id="contact-heading" tabindex="-1">Contact</h1>
             <p>Heb je een vraag of suggestie? Laat het hieronder weten.</p>
+            <!-- The browser doesn’t follow its standard form control but our own validation with javascript. -->
             <form class="contact-form" novalidate>
                 <div class="contact-field">
                     <label for="contact-name">Naam</label>
                     <input id="contact-name" name="name" type="text" autocomplete="name"
                            aria-describedby="contact-name-error" required>
-                    <p id="contact-name-error" class="error"></p>
+                 ²   <p id="contact-name-error" class="error"></p>
                 </div>
                 <div class="contact-field">
                     <label for="contact-email">E-mailadres</label>
