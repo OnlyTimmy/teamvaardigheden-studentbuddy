@@ -114,15 +114,21 @@ function updateEmptyMessage() {
 }
 
 function saveTasks() {
+    // LS: Collect all tasks from the list in an array.
     const tasks = Array.from(taskList.children, (taskItem) => ({
+        // LS: Keep the task text and whether its checkbox is checked.
         text: taskItem.querySelector('.task-text').textContent,
         completed: taskItem.querySelector('.task-checkbox').checked,
     }));
 
     try {
+        // LS: JSON.stringify converts the array to text, because localStorage stores strings.
+        // LS: Save it under our storage key so it remains available after closing the website.
         localStorage.setItem(taskStorageKey, JSON.stringify(tasks));
+        // LS: Tell the student that the tasks have been saved.
         storageNote.textContent = storageSuccessMessage;
     } catch {
+        // LS: If storage is blocked or full, keep the tasks on screen and show a warning.
         storageNote.textContent = 'Je taken kunnen niet worden opgeslagen in deze browser. Ze blijven alleen beschikbaar zolang deze pagina open blijft.';
     }
 }
@@ -131,8 +137,10 @@ function loadTasks() {
     const loadErrorMessage = 'Je opgeslagen taken konden niet worden geladen. Je kunt wel nieuwe taken toevoegen.';
 
     try {
+        // LS: Read the saved text and convert it to an array; use an empty array if nothing is saved.
         const tasks = JSON.parse(localStorage.getItem(taskStorageKey) ?? '[]');
 
+        // LS: Check that every task has valid text and a true or false completed status.
         const validTasks = Array.isArray(tasks) && tasks.every((task) => task !== null
             && typeof task === 'object'
             && typeof task.text === 'string'
@@ -140,14 +148,17 @@ function loadTasks() {
             && typeof task.completed === 'boolean');
 
         if (validTasks) {
+            // LS: Put each saved task back on the page, including its completed status.
             tasks.forEach(({ text, completed }) => taskList.append(createTaskItem(text, completed)));
         } else {
             storageNote.textContent = loadErrorMessage;
         }
     } catch {
+        // LS: Show a message if reading storage or parsing the saved text fails.
         storageNote.textContent = loadErrorMessage;
     }
 
+    // LS: Show the empty-list message only when there are no tasks.
     updateEmptyMessage();
 }
 
