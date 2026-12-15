@@ -1,12 +1,19 @@
+
 <!DOCTYPE html>
 <html lang="nl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>StudentBuddy</title>
+
+    <!-- DM: loads the theme logic before the CSS, so the stored theme is applied immediately. -->
     <script src="../javascript/theme.js"></script>
+
+    <!-- DM: adds the CSS styles for the application. -->
     <link rel="stylesheet" href="../css/style.css">
-    <script src="../javascript/index.js" type="module"></script>
+
+    <script src="../javascript/index.js" type="module">
+    </script>
 </head>
 <body>
     <header class="site-header">
@@ -19,11 +26,17 @@
                 <span>punten</span>
             </p>
         </div>
+
+        <!-- DM: The button for toggling between light and dark mode. -->
         <button class="theme-toggle" type="button" aria-pressed="false"
                 aria-label="Schakel naar donkere modus" hidden>
+            <!-- DM: changes the theme icon between sun and moon. -->
             <span class="theme-icon" aria-hidden="true">☾</span>
+
+            <!-- DM: changes the theme text between light and dark mode. -->
             <span class="theme-label">Donkere modus</span>
         </button>
+
         <button class="menu-toggle" type="button" aria-controls="main-navigation" aria-expanded="false" hidden>
             <span class="menu-icon" aria-hidden="true"></span>
             <span class="menu-label">Menu</span>
